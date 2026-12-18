@@ -38,3 +38,19 @@ def test_missing_field_returns_422(client, order_payload):
     response = client.post("/orders", json=order_payload)
 
     assert response.status_code == 422
+
+
+def test_read_created_order(client, order_payload):
+    created = client.post("/orders", json=order_payload).json()
+
+    response = client.get(f"/orders/{created['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == created
+
+
+def test_read_missing_order_returns_404_with_number(client):
+    response = client.get("/orders/99999")
+
+    assert response.status_code == 404
+    assert "99999" in response.json()["detail"]
