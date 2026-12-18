@@ -17,11 +17,10 @@ terraform {
 
   required_providers {
     docker = {
-      source  = "kreuzwerker/docker"
-      version = "~> 3.0"
+      source  = "registry.terraform.io/kreuzwerker/docker"
+      version = "4.7.0"
     }
   }
-
   # ЗАДАНИЕ: включите хранение файла состояния отдельно
   # от вашей машины. Пока этот блок закомментирован, состояние лежит
   # рядом с описанием, и одновременная работа двоих ломает стенд —
