@@ -6,6 +6,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from importlib.metadata import version as package_version
 
 from fastapi import FastAPI
 
@@ -26,7 +27,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Сервис заказов",
     description="Хранит заказы клиентов: создать, получить, показать список клиента.",
-    version="0.1.0",
+    version=package_version("orders"),
     lifespan=lifespan,
 )
 
@@ -35,4 +36,8 @@ app.include_router(router)
 
 @app.get("/health", response_model=HealthRead, tags=["Служебное"], summary="Жив ли сервис")
 def health() -> HealthRead:
-    return HealthRead(status="ok", service=settings.service_name)
+    return HealthRead(
+        status="ok",
+        service=settings.service_name,
+        version=package_version("orders"),
+    )
