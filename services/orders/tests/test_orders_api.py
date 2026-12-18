@@ -54,3 +54,45 @@ def test_read_missing_order_returns_404_with_number(client):
 
     assert response.status_code == 404
     assert "99999" in response.json()["detail"]
+
+
+def test_list_returns_only_orders_of_that_account(client, order_payload):
+    client.post("/orders", json=order_payload | {"account_id": 1, "item": "Чай"})
+    client.post("/orders", json=order_payload | {"account_id": 2, "item": "Кофе"})
+    client.post("/orders", json=order_payload | {"account_id": 1, "item": "Сахар"})
+
+    response = client.get("/orders", params={"account_id": 1})
+
+    assert response.status_code == 200
+    assert [item["item"] for item in response.json()] == ["Чай", "Сахар"]
+
+
+def test_list_for_account_without_orders_is_empty_200(client):
+    response = client.get("/orders", params={"account_id": 42})
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_supports_limit_and_offset(client, order_payload):
+    for number in range(5):
+        client.post("/orders", json=order_payload | {"item": f"Товар {number}"})
+
+    response = client.get("/orders", params={"account_id": 1, "limit": 2, "offset": 1})
+
+    assert [item["item"] for item in response.json()] == ["Товар 1", "Товар 2"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"account_id": 1, "limit": 0},
+        {"account_id": 1, "limit": 201},
+        {"account_id": 1, "offset": -1},
+    ],
+)
+def test_list_invalid_params_return_422(client, params):
+    response = client.get("/orders", params=params)
+
+    assert response.status_code == 422
