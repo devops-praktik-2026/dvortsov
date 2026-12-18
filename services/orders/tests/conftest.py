@@ -5,6 +5,7 @@
 
 from collections.abc import Iterator
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -39,3 +40,17 @@ def client() -> Iterator[TestClient]:
 @pytest.fixture()
 def order_payload() -> dict:
     return {"account_id": 1, "item": "Кофемолка", "quantity": 2}
+
+
+@pytest.fixture(autouse=True)
+def accounts_exists(monkeypatch):
+    """По умолчанию «сервис клиентов» отвечает, что клиент есть.
+
+    Тесты заказов не должны ходить по настоящей сети. Тесты, которым нужен
+    другой ответ соседа, подменяют httpx.get у себя.
+    """
+
+    def fake_get(url, **kwargs):
+        return httpx.Response(200, json={"id": 1}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", fake_get)
