@@ -22,6 +22,7 @@ dist/
 # На занятии 5 разберём, почему этот файл нельзя хранить рядом с кодом.
 *.tfstate
 *.tfstate.*
+*.tfvars
 .terraform/
 crash.log
 
